@@ -4,6 +4,8 @@
 
 **Who it is for:** people who use Stellar wallets and are asked to approve transactions they cannot read.
 
+**Live demo:** https://beyzanurkarademirli.github.io/muhur/
+
 ## How to run
 
 Needs Node.js 22.12 or newer. No API keys, no environment variables.
