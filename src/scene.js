@@ -217,11 +217,11 @@ export function createScene(canvas, { result, lesson, verify }) {
     const verifyTop = verify.offsetTop;
     const part = scrollY > verifyTop - vh * 0.5 ? 'verify' : scrollY > lessonTop - vh * 0.5 ? 'lesson' : 'result';
 
-    const depth = THREE.MathUtils.smoothstep(scrollY / innerHeight, 0.15, 0.8);
+    const depth = THREE.MathUtils.smoothstep((scrollY - (result.hidden ? lessonTop : result.offsetTop)) / vh + 1, 0.5, 0.95);
     night += (depth - night) * ease;
     // The seal breaks as the answer arrives, not while it is still off screen.
     // In the lesson it cracks a little more with every step.
-    const told = THREE.MathUtils.clamp((scrollY - lessonTop) / Math.max(1, lesson.offsetHeight - vh * 1.2), 0, 1);
+    const told = THREE.MathUtils.clamp((scrollY - lessonTop) / Math.max(1, lesson.offsetHeight - vh), 0, 1);
     const breakTo = {
       result: level === 'danger' ? THREE.MathUtils.smoothstep(night, 0.45, 1) : 0,
       lesson: told < 0.6 ? told * 0.55 : 0.33 + ((told - 0.6) / 0.4) * 0.67,

@@ -210,8 +210,8 @@ const steps = [...document.querySelectorAll('.scene-step > div')];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const fadeSteps = () => {
   for (const step of steps) {
-    const away = Math.abs(step.parentElement.getBoundingClientRect().top) / innerHeight;
-    step.style.opacity = still.matches ? 1 : Math.max(0, Math.min(1, 1 - (away - 0.12) / 0.22));
+    const top = step.parentElement.getBoundingClientRect().top / innerHeight;
+    step.style.opacity = still.matches ? 1 : Math.max(0, Math.min(1, top > 0 ? 1 - (top - 0.3) / 0.25 : 1 + (top + 0.03) / 0.08));
   }
 };
 addEventListener('scroll', fadeSteps, { passive: true });

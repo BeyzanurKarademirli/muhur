@@ -38,7 +38,7 @@ The verdict comes from rules, not from a language model, so the same transaction
 
 ## On Stellar
 
-Sealed report transactions on testnet:
+A sealed report on testnet:
 
 - https://stellar.expert/explorer/testnet/tx/7c869eb516807c91d55ae417a7cbffe133072724bc0746eaaf498f459ca9a583
 
@@ -51,6 +51,10 @@ Sealed report transactions on testnet:
 - Anyone can seal their own report. A match shows that the report is unchanged since that record was made, not who made it.
 - Testnet is reset from time to time, and old records disappear with it.
 - The seal shows that a report existed and was not changed. It does not prove that the transaction is safe.
+
+## How it was made
+
+Built with AI assistance: Claude wrote most of the code. Beyzanur Karademirli directed the project, made the product decisions and tested it on desktop and phone.
 
 ## License
 

@@ -74,7 +74,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 
 .lesson, .verify { color: #eef4ff; }
 .flat .result, .flat .lesson, .flat .verify, .flat footer { background: #050d24; }
-.scene-step { min-height: 120svh; padding: 0 var(--edge); }
+.scene-step { min-height: 100svh; padding: 0 var(--edge); }
 .scene-step > div { width: min(100%, 36rem, 44vw); padding-top: 30svh; }
 .scene-step .primary { margin-top: 1.75rem; }
 .verify { min-height: 100svh; padding: 22svh var(--edge) 4rem; }
