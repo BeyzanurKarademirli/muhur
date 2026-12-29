@@ -80,9 +80,9 @@ async function getReviewer(fetchFn) {
   return fresh;
 }
 
-export async function sealReport(report, fetchFn = fetch) {
+export async function sealReport(report, fetchFn = fetch, contract = REGISTRY) {
   const keypair = await getReviewer(fetchFn);
-  if (REGISTRY) return writeSeal(keypair, await fingerprint(report), report.transaction, report.level);
+  if (contract) return writeSeal(keypair, await fingerprint(report), report.transaction, report.level, { contract });
   const account = await fetchFn(`${horizon}/accounts/${keypair.publicKey()}`);
   if (!account.ok) throw new Error(`account ${account.status}`);
   const tx = buildSealTransaction(keypair, (await account.json()).sequence, await fingerprint(report));

@@ -112,7 +112,7 @@ test('the seal carries the report fingerprint', async () => {
   const out = await sealReport({ v: 1 }, async (url, init) => {
     calls.push(url);
     return init?.method === 'POST' ? json({ hash: 'ff' }) : json({ sequence: '9' });
-  });
+  }, '');
   assert.equal(calls.length, 3);
   assert.match(out.url, /testnet\/tx\/ff$/);
 });

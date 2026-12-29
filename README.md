@@ -49,7 +49,9 @@ The registry in [`contract/src/lib.rs`](contract/src/lib.rs) is a small Soroban 
 
 Run its tests with `cargo test` inside `contract`. [`contract.yml`](.github/workflows/contract.yml) builds it, deploys it to testnet and calls it there.
 
-A sealed report on testnet:
+Registry on testnet: `CAV6RD5N35W42FMMAVQT7DRADHO72XTADUWT3ZGEZQEYLSSSEAWVEUKV`
+
+An earlier report sealed as a memo:
 
 - https://stellar.expert/explorer/testnet/tx/7c869eb516807c91d55ae417a7cbffe133072724bc0746eaaf498f459ca9a583
 

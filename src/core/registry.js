@@ -3,7 +3,7 @@
 import { Account, BASE_FEE, Contract, Keypair, StrKey, TransactionBuilder, nativeToScVal, rpc, scValToNative } from '@stellar/stellar-sdk';
 import { NETWORKS } from './networks.js';
 
-export const REGISTRY = '';
+export const REGISTRY = 'CAV6RD5N35W42FMMAVQT7DRADHO72XTADUWT3ZGEZQEYLSSSEAWVEUKV';
 
 const { passphrase, explorer } = NETWORKS.testnet;
 const LEVELS = ['clear', 'caution', 'danger'];
