@@ -1,0 +1,39 @@
+name: Contract
+# Tests the registry, builds it, puts a fresh copy on testnet and tries it there.
+on:
+  push:
+    branches: [main]
+    paths: ['contract/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: contract
+jobs:
+  testnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: stellar/stellar-cli@v30.1.0
+      - run: rustup target add wasm32v1-none
+      - run: cargo test --locked
+      - run: stellar contract build
+      - name: Deploy and try it on testnet
+        run: |
+          set -euo pipefail
+          stellar keys generate deployer --network testnet --fund
+          ID=$(stellar contract deploy --wasm target/wasm32v1-none/release/muhur_registry.wasm --source-account deployer --network testnet)
+          REVIEWER=$(stellar keys address deployer)
+          REPORT=$(openssl rand -hex 32)
+          TX=$(openssl rand -hex 32)
+          call() { stellar contract invoke --id "$ID" --source-account deployer --network testnet -- "$@"; }
+          call seal --reviewer "$REVIEWER" --report "$REPORT" --transaction "$TX" --level 2
+          VERDICT=$(call verdict --reviewer "$REVIEWER" --transaction "$TX")
+          echo "verdict: $VERDICT"
+          test "$VERDICT" = "2"
+          {
+            echo "## Registry on testnet"
+            echo "Contract: \`$ID\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Contract ID::$ID"

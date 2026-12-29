@@ -30,7 +30,7 @@ h3 { font: 600 1.2rem/1.3 var(--sans); margin: 2.75rem 0 .75rem; }
 .hero-copy, .result-copy { width: min(100%, 40rem, 46vw); }
 form { margin-top: 1.5rem; }
 form > label { display: block; font-weight: 600; margin-bottom: .5rem; }
-textarea, select { width: 100%; border: 0; border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; padding: .85rem 1rem; }
+textarea, select, .ask input { width: 100%; border: 0; border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; padding: .85rem 1rem; }
 textarea { display: block; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 1rem; line-height: 1.45; word-break: break-all; }
 textarea::placeholder { color: #56688c; }
 .row { display: flex; gap: .75rem; margin-top: .75rem; }
@@ -87,6 +87,11 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #verify-status .changed { color: var(--danger); }
 #verify-status p { margin: .35rem 0; }
 #verify-status a { color: var(--gold); font-weight: 600; }
+#ask-status { min-height: 1.6em; margin: .75rem 0 0; font-weight: 600; }
+#ask-status.danger { color: var(--danger); }
+#ask-status.caution { color: var(--caution); }
+#ask-status.clear { color: var(--gold); }
+.ask .primary { margin-top: .75rem; }
 .code { overflow-wrap: anywhere; }
 .seal a { color: var(--gold); font-weight: 600; }
 footer { color: #eef4ff; padding: 1.5rem var(--edge) 2rem; }
@@ -104,6 +109,7 @@ footer { color: #eef4ff; padding: 1.5rem var(--edge) 2rem; }
 @media print {
   @page { margin: 18mm; }
   body { background: #fff; font-size: 11pt; }
+  .ask input, .ask label, .ask button, .ask h3 { display: none; }
   #scene, .bar, .hero, .lesson, .verify, .seal, footer, summary { display: none !important; }
   .print-only { display: block; }
   .print-head { margin: 0 0 1.5rem; font-weight: 600; }

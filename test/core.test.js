@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Account, Asset, Contract, Keypair, Memo, Operation, TransactionBuilder, xdr } from '@stellar/stellar-sdk';
+import { Account, Asset, Contract, Keypair, Memo, Operation, TransactionBuilder, nativeToScVal, scValToNative, xdr } from '@stellar/stellar-sdk';
 import { decodeXdr, readInput } from '../src/core/decode.js';
 import { loadContext } from '../src/core/context.js';
 import { assess } from '../src/core/rules.js';
 import { describeFinding, describeOperation, FINDING_IDS } from '../src/core/explain.js';
 import { buildReport, buildSealTransaction, fingerprint, sealReport } from '../src/core/seal.js';
 import { checkProof, toProofFile } from '../src/core/proof.js';
+import { askReviewer, writeSeal } from '../src/core/registry.js';
 import { getSample } from '../src/core/samples.js';
 import { NETWORKS } from '../src/core/networks.js';
 
@@ -161,4 +162,62 @@ test('a proof file matches its record, and any edit is noticed', async () => {
   assert.equal(await status(file, async () => { throw new Error('offline'); }), 'network');
   assert.equal(await status('not json'), 'badFile');
   assert.equal(await status('null'), 'badFile');
+});
+
+test('acting for another account is a note, and is said only once', () => {
+  const step = () => Operation.payment({ destination: me.publicKey(), asset: Asset.native(), amount: '1', source: other });
+  const v = assess(read(make([step(), step(), step()])), ctx({ [me.publicKey()]: old(), [other]: old() }));
+  assert.equal(v.level, 'clear');
+  assert.deepEqual(ids(v), ['otherSource']);
+});
+
+// A stand-in for the contract that keeps seals in memory and reads real arguments.
+function fakeRegistry() {
+  const seals = new Map();
+  const latest = new Map();
+  const hex = (b) => Buffer.from(b).toString('hex');
+  const callOf = (tx) => {
+    const { invokeContract: c } = TransactionBuilder.fromXDR(tx.toXDR(), NETWORKS.testnet.passphrase).operations[0].func;
+    return { fn: String(c.functionName.asStringOrBytes()), args: c.args.map(scValToNative) };
+  };
+  return {
+    contract: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
+    server: {
+      getAccount: async (id) => new Account(id, '7'),
+      prepareTransaction: async (tx) => tx,
+      sendTransaction: async (tx) => {
+        const { fn, args } = callOf(tx);
+        assert.equal(fn, 'seal');
+        const [who, report, transaction, level] = args;
+        seals.set(hex(report), { reviewer: who, transaction, level, sealed_at: 1_800_000_000n });
+        latest.set(who + hex(transaction), level);
+        return { status: 'PENDING', hash: 'e'.repeat(64) };
+      },
+      pollTransaction: async () => ({ status: 'SUCCESS' }),
+      simulateTransaction: async (tx) => {
+        const { fn, args } = callOf(tx);
+        if (fn === 'verdict') return { result: { retval: nativeToScVal(latest.get(args[0] + hex(args[1])) ?? null, { type: 'u32' }) } };
+        const s = seals.get(hex(args[0]));
+        if (!s) return { result: { retval: nativeToScVal(null) } };
+        return { result: { retval: nativeToScVal({ ...s, level: Number(s.level) }, { type: { reviewer: ['symbol', 'address'], transaction: ['symbol', 'bytes'], level: ['symbol', 'u32'], sealed_at: ['symbol', 'u64'] } }) } };
+      },
+    },
+  };
+}
+
+test('a verdict sealed in the registry can be asked for and its proof checked', async () => {
+  const registry = fakeRegistry();
+  const tx = read(make([Operation.accountMerge({ destination: other })]));
+  const report = buildReport(tx, assess(tx, ctx()), ctx());
+  const sealed = await writeSeal(me, await fingerprint(report), tx.hash, report.level, registry);
+  assert.equal(await askReviewer(me.publicKey(), tx.hash, registry), 'danger');
+  assert.equal(await askReviewer(other, tx.hash, registry), null);
+
+  const file = toProofFile(report, sealed.hash, sealed.contract);
+  const result = await checkProof(file, fetch, registry);
+  assert.equal(result.status, 'match');
+  assert.equal(result.reviewer, me.publicKey());
+  assert.equal((await checkProof(file.replace('danger', 'clear'), fetch, registry)).status, 'changed');
+  const foreign = file.replaceAll(registry.contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
+  assert.equal((await checkProof(foreign, fetch, registry)).status, 'noRecord');
 });

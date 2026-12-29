@@ -29,14 +29,25 @@ Run the tests with `npm test`.
    - a token spending permission is given, including one inside an authorization entry
    - half or more of the XLM balance leaves, even when split into several payments
    - the receiver is new, missing, or requires a memo that is not there
-4. **Seals** the report, if you want: its SHA-256 fingerprint is written to the Stellar testnet as a memo and a data entry, using a throwaway account funded by Friendbot.
+4. **Seals** the report, if you want: its SHA-256 fingerprint and verdict go to the Mühür registry contract on Stellar testnet, signed with a testnet-only reviewer key kept in your browser.
+5. **Asks a second pair of eyes.** Enter the address of a reviewer you trust, and Mühür asks the contract what they sealed about this exact transaction hash. A reviewer can make the answer stricter, never softer.
 
-5. **Exports and verifies.** Save the report as a PDF, or download a proof file. Anyone can load that file under "Did someone send you a report?" and see whether it still matches the record on testnet.
-6. **Teaches.** Scroll down to see how a fake gift takes over an account in three steps, while the seal cracks.
+6. **Exports and verifies.** Save the report as a PDF, or download a proof file. Anyone can load that file under "Did someone send you a report?" and see whether it still matches the record on testnet.
+7. **Teaches.** Scroll down to see how a fake gift takes over an account in three steps, while the seal cracks.
 
 The verdict comes from rules, not from a language model, so the same transaction and account data always give the same answer.
 
 ## On Stellar
+
+The registry in [`contract/src/lib.rs`](contract/src/lib.rs) is a small Soroban contract with three functions:
+
+| Function | What it does |
+| --- | --- |
+| `seal(reviewer, report, transaction, level)` | Stores a verdict. Needs the reviewer's signature; a report can be sealed only once. |
+| `get(report)` | Returns the seal of a report. |
+| `verdict(reviewer, transaction)` | Returns the latest verdict of one reviewer about one transaction, so a wallet, co-signer or another contract can ask before signing. |
+
+Run its tests with `cargo test` inside `contract`. [`contract.yml`](.github/workflows/contract.yml) builds it, deploys it to testnet and calls it there.
 
 A sealed report on testnet:
 

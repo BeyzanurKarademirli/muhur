@@ -1,8 +1,10 @@
-// Writes the fingerprint (SHA-256) of a report to the Stellar testnet as a memo,
-// so anyone holding the report can later check that it was not changed.
-// Uses a throwaway testnet account funded by Friendbot. No real money, no user keys.
+// Writes the fingerprint (SHA-256) of a report to the Stellar testnet, so anyone
+// holding the report can later check that it was not changed. It goes to the Mühür
+// registry contract, or into a plain memo when no registry is configured.
+// Signs with a testnet-only key funded by Friendbot. No real money, no wallet keys.
 import { Account, BASE_FEE, Keypair, Memo, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
 import { NETWORKS } from './networks.js';
+import { REGISTRY, writeSeal } from './registry.js';
 
 const { horizon, passphrase, explorer } = NETWORKS.testnet;
 
@@ -37,19 +39,50 @@ export function buildSealTransaction(keypair, sequence, digest) {
   return tx;
 }
 
-let sealer; // one throwaway account per page visit
+// The reviewer key is kept in this browser, so teammates can recognise its address.
+// It only ever holds testnet money. Storage can be blocked; then it lasts one visit.
+const SLOT = 'muhur.testnet-reviewer';
+let reviewer;
 
-async function getSealer(fetchFn) {
-  if (sealer) return sealer;
-  const fresh = Keypair.random();
-  const res = await fetchFn(`https://friendbot.stellar.org/?addr=${fresh.publicKey()}`);
+function remembered() {
+  if (reviewer) return reviewer;
+  try {
+    reviewer = Keypair.fromSecret(localStorage.getItem(SLOT));
+  } catch {
+    reviewer = undefined;
+  }
+  return reviewer;
+}
+
+export const reviewerAddress = () => remembered()?.publicKey() ?? null;
+
+async function fund(keypair, fetchFn) {
+  const res = await fetchFn(`https://friendbot.stellar.org/?addr=${keypair.publicKey()}`);
   if (!res.ok) throw new Error(`friendbot ${res.status}`);
-  sealer = fresh;
-  return sealer;
+}
+
+async function getReviewer(fetchFn) {
+  const known = remembered();
+  if (known) {
+    // Testnet resets wipe accounts, so a remembered key may need money again.
+    const res = await fetchFn(`${horizon}/accounts/${known.publicKey()}`);
+    if (res.status === 404) await fund(known, fetchFn);
+    return known;
+  }
+  const fresh = Keypair.random();
+  await fund(fresh, fetchFn);
+  reviewer = fresh;
+  try {
+    localStorage.setItem(SLOT, fresh.secret());
+  } catch {
+    // Private windows may refuse storage; sealing still works.
+  }
+  return fresh;
 }
 
 export async function sealReport(report, fetchFn = fetch) {
-  const keypair = await getSealer(fetchFn);
+  const keypair = await getReviewer(fetchFn);
+  if (REGISTRY) return writeSeal(keypair, await fingerprint(report), report.transaction, report.level);
   const account = await fetchFn(`${horizon}/accounts/${keypair.publicKey()}`);
   if (!account.ok) throw new Error(`account ${account.status}`);
   const tx = buildSealTransaction(keypair, (await account.json()).sequence, await fingerprint(report));

@@ -2,3 +2,5 @@ node_modules
 dist
 .env*
 .DS_Store
+contract/target
+contract/test_snapshots

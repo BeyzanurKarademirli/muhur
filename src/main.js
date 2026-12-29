@@ -7,7 +7,8 @@ import { InputError, readInput } from './core/decode.js';
 import { loadContext } from './core/context.js';
 import { assess } from './core/rules.js';
 import { describeFinding, describeOperation } from './core/explain.js';
-import { buildReport, fingerprint, sealReport } from './core/seal.js';
+import { buildReport, fingerprint, reviewerAddress, sealReport } from './core/seal.js';
+import { REGISTRY, askReviewer, isReviewer } from './core/registry.js';
 import { checkProof, toProofFile } from './core/proof.js';
 import { getSample } from './core/samples.js';
 import { createScene } from './scene.js';
@@ -17,6 +18,7 @@ let lang = navigator.language?.startsWith('tr') ? 'tr' : 'en';
 let current = null; // { tx, context, verdict }
 let errorCode = null;
 let sealed = null; // null | 'busy' | 'fail' | { hash, url }
+let review = null; // null | 'busy' | 'bad' | 'fail' | 'none' | level sealed by the trusted reviewer
 let proof = null; // null | 'busy' | result of checkProof
 let run = 0; // ignores answers that arrive after a newer check started
 
@@ -57,18 +59,34 @@ function renderProof(t) {
     const example = proof.report.accountData === 'example' ? ` (${t.d_example})` : '';
     nodes.push(el('p', { textContent: `${t.p_result}: ${t[`v_${proof.report.level}`] ?? '?'}${example}` }));
     nodes.push(el('p', { className: 'code', textContent: `${t.f_hash}: ${proof.report.transaction}` }));
+    if (proof.reviewer) nodes.push(el('p', { className: 'code', textContent: `${t.p_reviewer}: ${proof.reviewer}` }));
   }
   if (proof.url) nodes.push(el('a', { href: proof.url, target: '_blank', rel: 'noopener', textContent: t.p_open }));
   $('verify-status').replaceChildren(...nodes);
 }
 
+const WORSE = ['clear', 'caution', 'danger'];
+// A trusted reviewer can make the answer stricter, never softer.
+const level = () => WORSE[Math.max(WORSE.indexOf(current.verdict.level), WORSE.indexOf(review))];
+
+function renderReview(t) {
+  $('ask').hidden = !REGISTRY || current.tx.onChain;
+  const text = { busy: t.asking, bad: t.askBad, fail: t.askFail }[review] ?? (review ? t[`a_${review}`] : '');
+  $('ask-status').textContent = text;
+  $('ask-status').className = WORSE.includes(review) ? review : '';
+  const mine = REGISTRY && sealed?.url ? reviewerAddress() : null;
+  $('mine').hidden = !mine;
+  $('mine-address').textContent = mine ?? '';
+}
+
 function renderResult(t) {
+  renderReview(t);
   const { tx, context, verdict, report, print } = current;
   $('result').hidden = false;
-  $('result').dataset.level = verdict.level;
+  $('result').dataset.level = level();
   $('example').hidden = !context.example;
-  $('verdict').textContent = tx.onChain ? t.state : t[`v_${verdict.level}`];
-  $('verdict-text').textContent = tx.onChain ? t.stateText : t[`v_${verdict.level}_text`];
+  $('verdict').textContent = tx.onChain ? t.state : t[`v_${level()}`];
+  $('verdict-text').textContent = tx.onChain ? t.stateText : t[`v_${level()}_text`];
   $('steps').replaceChildren(...tx.operations.map((op) => el('li', { textContent: describeOperation(op, lang) })));
   $('findings-block').hidden = !verdict.findings.length;
   $('findings').replaceChildren(
@@ -122,6 +140,7 @@ async function check(load) {
     const print = Array.from(await fingerprint(report), (b) => b.toString(16).padStart(2, '0')).join('');
     if (id !== run) return;
     sealed = null;
+    review = null;
     current = { tx, context, verdict, report, print };
     scene.setLevel(current.verdict.level);
     render();
@@ -175,9 +194,37 @@ $('seal').addEventListener('click', async () => {
 });
 
 $('proof').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([toProofFile(current.report, sealed.hash)], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([toProofFile(current.report, sealed.hash, sealed.contract)], { type: 'application/json' }));
   el('a', { href: url, download: `muhur-${current.tx.hash.slice(0, 8)}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$('ask').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const target = current;
+  const who = $('trusted').value.trim();
+  if (!isReviewer(who)) {
+    review = 'bad';
+    return render();
+  }
+  review = 'busy';
+  render();
+  let answer;
+  try {
+    answer = (await askReviewer(who, target.tx.hash)) ?? 'none';
+  } catch (error) {
+    console.error(error);
+    answer = 'fail';
+  }
+  if (current !== target) return;
+  review = answer;
+  scene.setLevel(level());
+  render();
+});
+
+$('copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(reviewerAddress());
+  $('copy').textContent = UI[lang].copied;
 });
 
 // The browser's own "Save as PDF" keeps the text selectable and needs no library.

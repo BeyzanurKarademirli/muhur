@@ -55,6 +55,14 @@
           <h3 data-t="does"></h3>
           <ol id="steps"></ol>
 
+          <form id="ask" class="ask" novalidate hidden>
+            <h3 data-t="askTitle"></h3>
+            <label for="trusted" data-t="askText"></label>
+            <input id="trusted" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="G…" />
+            <button class="primary gold" type="submit" data-t="askButton"></button>
+            <p id="ask-status" role="status"></p>
+          </form>
+
           <div id="findings-block">
             <h3 data-t="noticed"></h3>
             <ul id="findings"></ul>
@@ -74,6 +82,11 @@
               <button class="plain" id="pdf" type="button" data-t="pdfButton"></button>
             </div>
             <p id="seal-status" role="status"></p>
+            <div id="mine" hidden>
+              <p data-t="mineText"></p>
+              <p class="code" id="mine-address"></p>
+              <button class="plain" id="copy" type="button" data-t="copy"></button>
+            </div>
           </div>
         </div>
       </section>
