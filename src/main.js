@@ -69,7 +69,18 @@ const WORSE = ['clear', 'caution', 'danger'];
 // A trusted reviewer can make the answer stricter, never softer.
 const level = () => WORSE[Math.max(WORSE.indexOf(current.verdict.level), WORSE.indexOf(review))];
 
+// A person may know something the rules cannot, such as a request that came from a
+// stranger. They can seal a stricter verdict than the rules, not a softer one.
+function renderOpinion(t) {
+  $('opinion-row').hidden = Boolean(sealed?.url);
+  const chosen = $('opinion').value;
+  const allowed = WORSE.slice(WORSE.indexOf(current.verdict.level));
+  $('opinion').replaceChildren(...allowed.map((value) => el('option', { value, textContent: t[`o_${value}`] })));
+  $('opinion').value = allowed.includes(chosen) ? chosen : allowed[0];
+}
+
 function renderReview(t) {
+  renderOpinion(t);
   $('ask').hidden = !REGISTRY || current.tx.onChain;
   const text = { busy: t.asking, bad: t.askBad, fail: t.askFail }[review] ?? (review ? t[`a_${review}`] : '');
   $('ask-status').textContent = text;
@@ -141,6 +152,7 @@ async function check(load) {
     if (id !== run) return;
     sealed = null;
     review = null;
+    $('opinion').value = verdict.level;
     current = { tx, context, verdict, report, print };
     scene.setLevel(current.verdict.level);
     render();
@@ -179,17 +191,20 @@ document.querySelectorAll('[data-sample]').forEach((button) =>
 
 $('seal').addEventListener('click', async () => {
   const target = current;
+  const report = { ...target.report, level: $('opinion').value };
+  const print = Array.from(await fingerprint(report), (b) => b.toString(16).padStart(2, '0')).join('');
   sealed = 'busy';
   render();
   let outcome;
   try {
-    outcome = await sealReport(target.report);
+    outcome = await sealReport(report);
   } catch (error) {
     console.error(error);
     outcome = 'fail';
   }
   if (current !== target) return; // another transaction is on screen now
   sealed = outcome;
+  if (outcome.url) Object.assign(target, { report, print }); // the proof file must hold what was sealed
   render();
 });
 

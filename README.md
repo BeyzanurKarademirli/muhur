@@ -30,7 +30,7 @@ Run the tests with `npm test`.
    - half or more of the XLM balance leaves, even when split into several payments
    - the receiver is new, missing, or requires a memo that is not there
 4. **Seals** the report, if you want: its SHA-256 fingerprint and verdict go to the Mühür registry contract on Stellar testnet, signed with a testnet-only reviewer key kept in your browser.
-5. **Asks a second pair of eyes.** Enter the address of a reviewer you trust, and Mühür asks the contract what they sealed about this exact transaction hash. A reviewer can make the answer stricter, never softer.
+5. **Asks a second pair of eyes.** Enter the address of a reviewer you trust, and Mühür asks the contract what they sealed about this exact transaction hash. People can seal a stricter verdict than the rules gave, for example because the request came from a stranger, but never a softer one.
 
 6. **Exports and verifies.** Save the report as a PDF, or download a proof file. Anyone can load that file under "Did someone send you a report?" and see whether it still matches the record on testnet.
 7. **Teaches.** Scroll down to see how a fake gift takes over an account in three steps, while the seal cracks.

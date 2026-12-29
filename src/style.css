@@ -70,6 +70,8 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .gold:hover, .seal .primary:hover { background: #ffd98c; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; }
 .plain { background: none; border: 0; padding: .9rem 0; font: 600 1.0625rem var(--sans); color: inherit; text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+.opinion { display: block; margin-bottom: 1rem; font-weight: 600; }
+.opinion select { margin-top: .5rem; max-width: 26rem; }
 .print-only { display: none; }
 
 .lesson, .verify { color: #eef4ff; }
