@@ -1,0 +1,55 @@
+# Mühür
+
+**Know what you are sealing.** Mühür (Turkish for "seal") checks a Stellar transaction *before* you sign it. It explains each step in plain English or Turkish and warns you about the parts that can cost you money or control of your account.
+
+**Who it is for:** people who use Stellar wallets and are asked to approve transactions they cannot read.
+
+## How to run
+
+Needs Node.js 22.12 or newer. No API keys, no environment variables.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the address it prints (usually http://localhost:5173), then click **A fake gift** to see a transaction that quietly hands over an account.
+
+Run the tests with `npm test`.
+
+## What it does
+
+1. **Reads** an unsigned transaction (XDR), or loads a sent one by its hash.
+2. **Looks up** the accounts involved on Horizon: balance, age, and whether a memo is required.
+3. **Checks** it against fixed rules in [`src/core/rules.js`](src/core/rules.js), for example:
+   - a new signer is added, or your own key is switched off
+   - the account is merged into another one
+   - a token spending permission is given, including one inside an authorization entry
+   - half or more of the XLM balance leaves, even when split into several payments
+   - the receiver is new, missing, or requires a memo that is not there
+4. **Seals** the report, if you want: its SHA-256 fingerprint is written to the Stellar testnet as a memo and a data entry, using a throwaway account funded by Friendbot.
+
+5. **Exports and verifies.** Save the report as a PDF, or download a proof file. Anyone can load that file under "Did someone send you a report?" and see whether it still matches the record on testnet.
+6. **Teaches.** Scroll down to see how a fake gift takes over an account in three steps, while the seal cracks.
+
+The verdict comes from rules, not from a language model, so the same transaction and account data always give the same answer.
+
+## On Stellar
+
+Sealed report transactions on testnet:
+
+- https://stellar.expert/explorer/testnet/tx/7c869eb516807c91d55ae417a7cbffe133072724bc0746eaaf498f459ca9a583
+
+## Limits
+
+- "No warning signs found" is not a guarantee of safety.
+- For smart contracts it shows the function being called, not everything the contract's code does.
+- Account age is only known when Horizon still has the account's creation in its history.
+- The three examples use made-up account details, and the page says so.
+- Anyone can seal their own report. A match shows that the report is unchanged since that record was made, not who made it.
+- Testnet is reset from time to time, and old records disappear with it.
+- The seal shows that a report existed and was not changed. It does not prove that the transaction is safe.
+
+## License
+
+MIT

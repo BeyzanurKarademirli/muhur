@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mühür · Know what you are sealing</title>
+    <meta name="description" content="Check a Stellar transaction before you sign it." />
+    <meta name="theme-color" content="#2b8be6" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d9a441'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%230b1a3a' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%230b1a3a'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="bar">
+      <a class="mark" href="#top">Mühür</a>
+      <button id="lang" class="lang" type="button"></button>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <h1 data-t="title"></h1>
+          <p class="lead" data-t="lead"></p>
+          <form id="form" novalidate>
+            <label for="input" data-t="label"></label>
+            <textarea id="input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            <div class="row">
+              <label class="select">
+                <span class="sr" data-t="network"></span>
+                <select id="network">
+                  <option value="public" data-t="public"></option>
+                  <option value="testnet" data-t="testnet"></option>
+                </select>
+              </label>
+              <button class="primary" id="check" type="submit" data-t="check"></button>
+            </div>
+            <p id="error" class="error" role="alert"></p>
+          </form>
+          <div class="samples">
+            <span data-t="try"></span>
+            <button type="button" data-sample="payment" data-t="s_payment"></button>
+            <button type="button" data-sample="airdrop" data-t="s_airdrop"></button>
+            <button type="button" data-sample="approve" data-t="s_approve"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="result" id="result" hidden tabindex="-1" aria-labelledby="verdict">
+        <div class="result-copy">
+          <p class="print-only print-head">Mühür · <span id="print-date"></span></p>
+          <p class="note" id="example" data-t="example" hidden></p>
+          <h2 id="verdict"></h2>
+          <p class="lead" id="verdict-text"></p>
+
+          <h3 data-t="does"></h3>
+          <ol id="steps"></ol>
+
+          <div id="findings-block">
+            <h3 data-t="noticed"></h3>
+            <ul id="findings"></ul>
+          </div>
+
+          <details>
+            <summary data-t="details"></summary>
+            <dl id="facts"></dl>
+          </details>
+
+          <div class="seal">
+            <h3 data-t="sealTitle"></h3>
+            <p data-t="sealText"></p>
+            <div class="actions">
+              <button class="primary" id="seal" type="button" data-t="sealButton"></button>
+              <button class="primary" id="proof" type="button" data-t="proofButton" hidden></button>
+              <button class="plain" id="pdf" type="button" data-t="pdfButton"></button>
+            </div>
+            <p id="seal-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section class="lesson" id="lesson" aria-labelledby="lesson-title">
+        <div class="scene-step"><div>
+          <h2 id="lesson-title" data-t="l0"></h2>
+          <p class="lead" data-t="l0t"></p>
+        </div></div>
+        <div class="scene-step"><div>
+          <h2 data-t="l1"></h2>
+          <p class="lead" data-t="l1t"></p>
+        </div></div>
+        <div class="scene-step"><div>
+          <h2 data-t="l2"></h2>
+          <p class="lead" data-t="l2t"></p>
+        </div></div>
+        <div class="scene-step"><div>
+          <h2 data-t="l3"></h2>
+          <p class="lead" data-t="l3t"></p>
+          <button class="primary gold" type="button" data-sample="airdrop" data-t="lTry"></button>
+        </div></div>
+      </section>
+
+      <section class="verify" id="verify" aria-labelledby="verify-title">
+        <div class="result-copy">
+          <h2 id="verify-title" data-t="verifyTitle"></h2>
+          <p class="lead" data-t="verifyText"></p>
+          <label class="file primary gold"><span data-t="verifyButton"></span><input type="file" id="proof-file" accept=".json,application/json" /></label>
+          <div id="verify-status" role="status"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer><p data-t="footer"></p></footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
